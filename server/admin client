@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Game - Chaos Control</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .status {
+            background: #0a0a0a;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            background: #00ff00;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .command-input-area {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a1a;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        input:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px;
+            background: #00ff00;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #00cc00;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.7);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .chaos-button {
+            grid-column: 1 / -1;
+            background: #ff0000;
+            color: white;
+            font-size: 1.1em;
+        }
+
+        .chaos-button:hover {
+            background: #cc0000;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.7);
+        }
+
+        .output {
+            background: #0a0a0a;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            height: 250px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            font-size: 0.85em;
+            line-height: 1.6;
+        }
+
+        .output-line {
+            margin-bottom: 5px;
+            padding: 5px 0;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .output-line.success {
+            color: #00ff00;
+        }
+
+        .output-line.error {
+            color: #ff6666;
+        }
+
+        .output-line.warning {
+            color: #ffff00;
+        }
+
+        .output-line.info {
+            color: #66ccff;
+        }
+
+        .players-list {
+            background: #0a0a0a;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .players-list h3 {
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .player-item {
+            background: #1a1a1a;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-left: 3px solid #00ff00;
+            border-radius: 3px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .player-status {
+            color: #888;
+            font-size: 0.85em;
+        }
+
+        .commands-help {
+            background: #0a0a0a;
+            border: 1px solid #666;
+            border-radius: 5px;
+            padding: 15px;
+            font-size: 0.8em;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .commands-help h4 {
+            margin-bottom: 10px;
+            color: #ffff00;
+        }
+
+        .command-item {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-left: 2px solid #666;
+            padding-left: 10px;
+        }
+
+        .command-item code {
+            background: #1a1a1a;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #00ff00;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #00ff00;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00cc00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ ADMIN GAME ⚡</h1>
+        <p class="subtitle">Everyone has admin powers - Pure Chaos</p>
+
+        <div class="status">
+            <div>Server Status: <span id="connection-status">Connecting...</span></div>
+            <div class="status-dot" id="status-indicator"></div>
+        </div>
+
+        <div class="command-input-area">
+            <label for="player-name">Your Name:</label>
+            <input type="text" id="player-name" placeholder="Enter your player name" value="Player">
+            <label for="command-input">Command:</label>
+            <input type="text" id="command-input" placeholder="Type command (e.g., /list or /spawn Player2)" autocomplete="off">
+        </div>
+
+        <div class="button-group">
+            <button onclick="sendCommand()">Execute Command</button>
+            <button onclick="listPlayers()">List Players</button>
+            <button onclick="clearOutput()">Clear Output</button>
+            <button class="chaos-button" onclick="nukeEverything()">🔥 NUKE EVERYTHING 🔥</button>
+        </div>
+
+        <div class="output" id="output"></div>
+
+        <div class="players-list" id="players-section" style="display: none;">
+            <h3>👥 Active Players</h3>
+            <div id="players-container"></div>
+        </div>
+
+        <div class="commands-help">
+            <h4>📋 Available Commands:</h4>
+            <div class="command-item"><code>/list</code> - Show all players</div>
+            <div class="command-item"><code>/spawn &lt;name&gt;</code> - Create a new player</div>
+            <div class="command-item"><code>/teleport &lt;player&gt; &lt;x&gt; &lt;y&gt;</code> - Teleport player</div>
+            <div class="command-item"><code>/freeze &lt;player&gt;</code> - Freeze a player</div>
+            <div class="command-item"><code>/unfreeze &lt;player&gt;</code> - Unfreeze a player</div>
+            <div class="command-item"><code>/nuke</code> - Delete all players</div>
+            <div class="command-item"><code>/give &lt;player&gt; &lt;item&gt;</code> - Give item to player</div>
+            <div class="command-item"><code>/status &lt;player&gt;</code> - Check player status</div>
+        </div>
+    </div>
+
+    <script>
+        let ws;
+        let playerName = 'Player';
+
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const host = window.location.host;
+            ws = new WebSocket(`${protocol}//${host}`);
+
+            ws.onopen = () => {
+                addOutput('✅ Connected to server!', 'success');
+                document.getElementById('connection-status').textContent = 'Connected';
+                document.getElementById('status-indicator').style.background = '#00ff00';
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                handleServerMessage(data);
+            };
+
+            ws.onerror = () => {
+                addOutput('❌ Connection error!', 'error');
+                document.getElementById('connection-status').textContent = 'Error';
+                document.getElementById('status-indicator').style.background = '#ff0000';
+            };
+
+            ws.onclose = () => {
+                addOutput('⚠️ Disconnected from server. Reconnecting...', 'warning');
+                document.getElementById('connection-status').textContent = 'Disconnected';
+                document.getElementById('status-indicator').style.background = '#ff8800';
+                setTimeout(connectWebSocket, 3000);
+            };
+        }
+
+        function handleServerMessage(data) {
+            if (data.type === 'response') {
+                addOutput(data.message, data.success ? 'success' : 'error');
+            } else if (data.type === 'broadcast') {
+                addOutput(`📢 ${data.message}`, 'info');
+            } else if (data.type === 'players') {
+                displayPlayers(data.players);
+            }
+        }
+
+        function sendCommand() {
+            const input = document.getElementById('command-input');
+            const command = input.value.trim();
+            playerName = document.getElementById('player-name').value || 'Player';
+
+            if (!command) {
+                addOutput('⚠️ Please enter a command', 'warning');
+                return;
+            }
+
+            if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: 'command',
+                    command: command,
+                    playerName: playerName
+                }));
+                addOutput(`> ${command}`, 'info');
+                input.value = '';
+            } else {
+                addOutput('❌ Not connected to server', 'error');
+            }
+        }
+
+        function listPlayers() {
+            if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: 'list',
+                    playerName: playerName
+                }));
+            }
+        }
+
+        function displayPlayers(players) {
+            const section = document.getElementById('players-section');
+            const container = document.getElementById('players-container');
+            
+            if (players.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+            container.innerHTML = players.map(player => `
+                <div class="player-item">
+                    <span>${player.name}</span>
+                    <span class="player-status">${player.frozen ? '🥶 Frozen' : '✅ Active'} • Pos: (${player.x}, ${player.y})</span>
+                </div>
+            `).join('');
+        }
+
+        function nukeEverything() {
+            if (confirm('🔥 Are you SURE you want to NUKE EVERYTHING? 🔥')) {
+                sendCommand();
+                document.getElementById('command-input').value = '/nuke';
+                setTimeout(() => sendCommand(), 100);
+            }
+        }
+
+        function addOutput(message, type = 'info') {
+            const output = document.getElementById('output');
+            const line = document.createElement('div');
+            line.className = `output-line ${type}`;
+            line.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            output.appendChild(line);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '';
+        }
+
+        // Keyboard shortcuts
+        document.getElementById('command-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendCommand();
+            }
+        });
+
+        document.getElementById('player-name').addEventListener('change', (e) => {
+            playerName = e.target.value || 'Player';
+        });
+
+        // Connect on load
+        window.addEventListener('load', connectWebSocket);
+    </script>
+</body>
+</html>
